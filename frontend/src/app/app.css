@@ -1,0 +1,79 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body { margin: 0; background-color: #f4f6f5; color: #222; }
+
+.navbar {
+  display: flex; justify-content: space-between; align-items: center;
+  background-color: #1b5e20; color: #fff; padding: 1rem 2rem; flex-wrap: wrap; gap: 1rem;
+}
+.logo { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; }
+.dot-verde { width: 12px; height: 12px; background: #66bb6a; border-radius: 50%; }
+.dot-vermelho { width: 12px; height: 12px; background: #e53935; border-radius: 50%; }
+
+.perfil-box { display: flex; align-items: center; gap: 8px; background: #144718; padding: 6px 12px; border-radius: 6px; }
+.perfil-box select { padding: 4px 8px; border-radius: 4px; border: none; font-weight: bold; }
+
+.subnav {
+  background: #fff; border-bottom: 2px solid #e0e0e0; padding: 0.7rem 2rem;
+  display: flex; gap: 0.8rem; flex-wrap: wrap;
+}
+.subnav button {
+  background: transparent; border: none; padding: 0.6rem 1rem; cursor: pointer;
+  font-weight: 600; color: #444; border-radius: 6px;
+}
+.subnav button.ativo { background: #e8f5e9; color: #1b5e20; border-bottom: 3px solid #1b5e20; }
+
+.container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+.topo-secao { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+
+.barra-busca { display: flex; gap: 0.5rem; }
+.barra-busca input { padding: 0.6rem 1rem; border: 1px solid #ccc; border-radius: 6px; min-width: 260px; }
+
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+.card {
+  background: #fff; border-radius: 8px; padding: 1.2rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-top: 4px solid #1b5e20;
+}
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.codigo { font-size: 0.85rem; font-weight: bold; color: #555; }
+
+.badge { padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; color: #fff; }
+.badge-bom { background-color: #2e7d32; }       /* Verde */
+.badge-regular { background-color: #f9a825; color: #222; } /* Amarelo */
+.badge-danificado { background-color: #c62828; } /* Vermelho */
+
+.status-conferencia {
+  margin-top: 0.8rem; padding: 6px 10px; border-radius: 4px; font-size: 0.85rem;
+  background: #fff3e0; color: #e65100;
+}
+.status-conferencia.conferido { background: #e8f5e9; color: #1b5e20; }
+
+.card-acoes { margin-top: 1rem; display: flex; gap: 0.5rem; }
+.card-acoes button { flex: 1; padding: 0.5rem; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.btn-qr { background: #e8f5e9; color: #1b5e20; }
+.btn-editar { background: #eeeeee; color: #333; }
+.btn-excluir { background: #ffebee; color: #c62828; }
+
+.form-box, .qr-box { background: #fff; padding: 2rem; border-radius: 8px; max-width: 600px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.form-box label, .ficha-conferencia label { display: block; margin-top: 1rem; font-weight: bold; margin-bottom: 4px; }
+.form-box input, .form-box select, .form-box textarea, .ficha-conferencia input, .ficha-conferencia select {
+  width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 6px;
+}
+
+.acoes { margin-top: 1.5rem; display: flex; gap: 1rem; }
+.btn-verde { background: #1b5e20; color: #fff; border: none; padding: 0.7rem 1.4rem; border-radius: 6px; cursor: pointer; font-weight: bold; }
+.btn-outline { background: #fff; color: #1b5e20; border: 2px solid #1b5e20; padding: 0.7rem 1.4rem; border-radius: 6px; cursor: pointer; font-weight: bold; }
+
+.atalhos-teste { margin-top: 1rem; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip { background: #e8f5e9; border: 1px solid #1b5e20; color: #1b5e20; border-radius: 16px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem; }
+.ficha-conferencia { margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #eee; }
+.erro-msg { color: #c62828; font-weight: bold; margin-top: 1rem; }
+.vazio { text-align: center; color: #777; margin-top: 2rem; }
+
+.modal-fundo {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  display: flex; justify-content: center; align-items: center; z-index: 100;
+}
+.modal-conteudo {
+  background: #fff; padding: 2rem; border-radius: 10px; text-align: center; max-width: 340px;
+}
+.modal-conteudo img { margin: 1rem 0; border: 2px solid #1b5e20; padding: 8px; border-radius: 8px; }
