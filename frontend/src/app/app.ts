@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Html5Qrcode } from 'html5-qrcode';
 
 @Component({
   selector: 'app-root',
@@ -10,24 +11,18 @@ import { HttpClient } from '@angular/common/http';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
   apiUrl = 'http://127.0.0.1:5000/api';
 
-  // Controle de Perfil (User Stories 01 a 13)
   perfilAtual: 'coordenador' | 'diretor' | 'professor' | 'terceirizado' = 'coordenador';
-
-  // Controle de Abas da Tela
   abaAtiva: 'patrimonios' | 'cadastro' | 'qrcode' | 'materiais' = 'patrimonios';
 
-  // Listas de Dados vindas do Backend
   patrimonios: any[] = [];
   materiais: any[] = [];
 
-  // Filtros de Pesquisa
   termoBuscaPatrimonio = '';
   termoBuscaMaterial = '';
 
-  // Formulário de Cadastro / Edição de Patrimônio
   editandoId: number | null = null;
   formPatrimonio = {
     numero_identificacao: '',
@@ -37,11 +32,12 @@ export class App implements OnInit {
     observacoes: ''
   };
 
-  // Controle de Leitura / Conferência QR Code
   codigoQrInput = '';
   patrimonioEscaneado: any = null;
   erroQr = '';
   qrModalItem: any = null;
+  cameraAtiva = false;
+  private html5QrCode: Html5Qrcode | null = null;
 
   constructor(private http: HttpClient) {}
 
@@ -50,8 +46,19 @@ export class App implements OnInit {
     this.carregarMateriais();
   }
 
-  // Troca de Perfil de Usuário
+  ngOnDestroy() {
+    this.pararCamera();
+  }
+
+  trocarAba(novaAba: 'patrimonios' | 'cadastro' | 'qrcode' | 'materiais') {
+    if (this.abaAtiva === 'qrcode' && novaAba !== 'qrcode') {
+      this.pararCamera();
+    }
+    this.abaAtiva = novaAba;
+  }
+
   mudarPerfil(novoPerfil: any) {
+    this.pararCamera();
     this.perfilAtual = novoPerfil;
     if (novoPerfil === 'professor' || novoPerfil === 'terceirizado') {
       this.abaAtiva = 'materiais';
@@ -61,10 +68,6 @@ export class App implements OnInit {
       this.carregarPatrimonios();
     }
   }
-
-  // ==========================================
-  // BENS PERMANENTES (PATRIMÔNIOS)
-  // ==========================================
 
   carregarPatrimonios() {
     const url = this.termoBuscaPatrimonio
@@ -86,13 +89,13 @@ export class App implements OnInit {
       estado_conservacao: 'Bom',
       observacoes: ''
     };
-    this.abaAtiva = 'cadastro';
+    this.trocarAba('cadastro');
   }
 
   prepararEdicao(item: any) {
     this.editandoId = item.id;
     this.formPatrimonio = { ...item };
-    this.abaAtiva = 'cadastro';
+    this.trocarAba('cadastro');
   }
 
   salvarPatrimonio() {
@@ -105,7 +108,7 @@ export class App implements OnInit {
       this.http.put(`${this.apiUrl}/patrimonios/${this.editandoId}`, this.formPatrimonio).subscribe({
         next: () => {
           alert('Patrimônio atualizado com sucesso!');
-          this.abaAtiva = 'patrimonios';
+          this.trocarAba('patrimonios');
           this.carregarPatrimonios();
         },
         error: (err) => alert(err.error?.erro || 'Erro ao atualizar patrimônio.')
@@ -114,7 +117,7 @@ export class App implements OnInit {
       this.http.post(`${this.apiUrl}/patrimonios`, this.formPatrimonio).subscribe({
         next: () => {
           alert('Patrimônio cadastrado com sucesso!');
-          this.abaAtiva = 'patrimonios';
+          this.trocarAba('patrimonios');
           this.carregarPatrimonios();
         },
         error: (err) => alert(err.error?.erro || 'Erro ao cadastrar patrimônio.')
@@ -132,12 +135,42 @@ export class App implements OnInit {
     }
   }
 
-  // ==========================================
-  // QR CODE E CONFERÊNCIA DE INVENTÁRIO
-  // ==========================================
-
   gerarUrlQrCode(codigo: string): string {
     return `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(codigo)}`;
+  }
+
+  async iniciarCamera() {
+    this.erroQr = '';
+    this.cameraAtiva = true;
+
+    setTimeout(async () => {
+      try {
+        this.html5QrCode = new Html5Qrcode('leitor-camera');
+        await this.html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (textoLido) => {
+            this.codigoQrInput = textoLido;
+            this.pararCamera();
+            this.buscarPorQrCode(textoLido);
+          },
+          () => {}
+        );
+      } catch (err) {
+        this.cameraAtiva = false;
+        this.erroQr = 'Não foi possível acessar a câmera. Verifique a permissão no navegador ou digite o código manualmente.';
+      }
+    }, 100);
+  }
+
+  async pararCamera() {
+    if (this.html5QrCode && this.cameraAtiva) {
+      try {
+        await this.html5QrCode.stop();
+        this.html5QrCode.clear();
+      } catch (e) {}
+    }
+    this.cameraAtiva = false;
   }
 
   buscarPorQrCode(codigoManual?: string) {
@@ -171,10 +204,6 @@ export class App implements OnInit {
       }
     });
   }
-
-  // ==========================================
-  // BENS DE CONSUMO (PROFESSORES / TERCEIRIZADOS)
-  // ==========================================
 
   carregarMateriais() {
     const categoria = this.perfilAtual === 'professor' ? 'Pedagogico'

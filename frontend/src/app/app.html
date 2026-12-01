@@ -19,7 +19,7 @@
 <nav class="subnav">
   <button *ngIf="perfilAtual === 'coordenador' || perfilAtual === 'diretor'"
           [class.ativo]="abaAtiva === 'patrimonios'"
-          (click)="abaAtiva = 'patrimonios'; carregarPatrimonios()">
+          (click)="trocarAba('patrimonios'); carregarPatrimonios()">
     📋 Lista de Patrimônios
   </button>
 
@@ -31,20 +31,19 @@
 
   <button *ngIf="perfilAtual === 'coordenador' || perfilAtual === 'diretor'"
           [class.ativo]="abaAtiva === 'qrcode'"
-          (click)="abaAtiva = 'qrcode'">
+          (click)="trocarAba('qrcode')">
     📷 Conferência via QR Code
   </button>
 
   <button *ngIf="perfilAtual === 'professor' || perfilAtual === 'terceirizado' || perfilAtual === 'coordenador'"
           [class.ativo]="abaAtiva === 'materiais'"
-          (click)="abaAtiva = 'materiais'; carregarMateriais()">
+          (click)="trocarAba('materiais'); carregarMateriais()">
     📦 Materiais de Consumo
   </button>
 </nav>
 
 <main class="container">
 
-  <!-- ABA 1: LISTAGEM DE PATRIMÔNIOS (COORDENADOR E DIRETOR) -->
   <section *ngIf="abaAtiva === 'patrimonios'">
     <div class="topo-secao">
       <h2>Bens Permanentes Cadastrados</h2>
@@ -86,7 +85,6 @@
     <p *ngIf="patrimonios.length === 0" class="vazio">Nenhum patrimônio encontrado.</p>
   </section>
 
-  <!-- ABA 2: CADASTRO / EDIÇÃO (COORDENADOR) -->
   <section *ngIf="abaAtiva === 'cadastro'" class="form-box">
     <h2>{{ editandoId ? 'Editar Patrimônio' : 'Cadastrar Novo Patrimônio' }}</h2>
 
@@ -111,22 +109,29 @@
 
     <div class="acoes">
       <button class="btn-verde" (click)="salvarPatrimonio()">Salvar Patrimônio</button>
-      <button class="btn-outline" (click)="abaAtiva = 'patrimonios'">Cancelar</button>
+      <button class="btn-outline" (click)="trocarAba('patrimonios')">Cancelar</button>
     </div>
   </section>
 
-  <!-- ABA 3: LEITURA E CONFERÊNCIA VIA QR CODE -->
+ 
   <section *ngIf="abaAtiva === 'qrcode'" class="qr-box">
     <h2>Conferência Rápida via QR Code</h2>
-    <p>Digite ou aponte o leitor para o código da etiqueta do patrimônio (Ex: <strong>IFRN-2026-001</strong>):</p>
+    <p>Escaneie a etiqueta do patrimônio com a câmera ou digite o código manualmente:</p>
+
+    <div style="margin: 1rem 0;">
+      <button *ngIf="!cameraAtiva" class="btn-verde" (click)="iniciarCamera()">📷 Abrir Câmera para Ler QR Code</button>
+      <button *ngIf="cameraAtiva" class="btn-outline" (click)="pararCamera()">✖ Fechar Câmera</button>
+    </div>
+
+    <div *ngIf="cameraAtiva" id="leitor-camera" style="width: 100%; max-width: 350px; margin: 1rem auto; border: 2px solid #1b5e20; border-radius: 8px; overflow: hidden;"></div>
 
     <div class="barra-busca">
-      <input type="text" [(ngModel)]="codigoQrInput" (keyup.enter)="buscarPorQrCode()" placeholder="Código do QR Code..." />
-      <button class="btn-verde" (click)="buscarPorQrCode()">Consultar Código</button>
+      <input type="text" [(ngModel)]="codigoQrInput" (keyup.enter)="buscarPorQrCode()" placeholder="Ou digite o código (Ex: IFRN-2026-001)..." />
+      <button class="btn-verde" (click)="buscarPorQrCode()">Consultar</button>
     </div>
 
     <div class="atalhos-teste" *ngIf="patrimonios.length > 0">
-      <small>Atalhos rápidos para testar leitura: </small>
+      <small>Atalhos rápidos para testar: </small>
       <button class="chip" *ngFor="let p of patrimonios" (click)="codigoQrInput = p.numero_identificacao; buscarPorQrCode()">
         {{ p.numero_identificacao }}
       </button>
@@ -156,7 +161,7 @@
     </div>
   </section>
 
-  <!-- ABA 4: MATERIAIS DE CONSUMO (PROFESSORES E TERCEIRIZADOS) -->
+
   <section *ngIf="abaAtiva === 'materiais'">
     <div class="topo-secao">
       <h2>
@@ -187,7 +192,6 @@
     <p *ngIf="materiais.length === 0" class="vazio">Nenhum material encontrado.</p>
   </section>
 
-  <!-- MODAL PARA EXIBIR / IMPRIMIR QR CODE -->
   <div class="modal-fundo" *ngIf="qrModalItem" (click)="qrModalItem = null">
     <div class="modal-conteudo" (click)="$event.stopPropagation()">
       <h3>Etiqueta Patrimonial — IFRN</h3>
