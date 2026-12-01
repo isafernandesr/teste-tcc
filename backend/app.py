@@ -4,19 +4,11 @@ from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
-CORS(app)  # Permite que o Angular (porta 4200) acesse o Flask (porta 5000)
-
-# Configuração do banco de dados SQLite
+CORS(app) 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///patrimonitor.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
-
-
-# ==========================================
-# MODELOS DO BANCO DE DADOS
-# ==========================================
-
 
 class Patrimonio(db.Model):
   id = db.Column(db.Integer, primary_key=True)
@@ -62,12 +54,6 @@ class MaterialConsumo(db.Model):
         'localizacao': self.localizacao,
         'detalhes_uso': self.detalhes_uso,
     }
-
-
-# ==========================================
-# ROTAS - BENS PERMANENTES (PATRIMÔNIOS)
-# ==========================================
-
 
 @app.route('/api/patrimonios', methods=['GET'])
 def listar_patrimonios():
@@ -170,11 +156,6 @@ def excluir_patrimonio(id):
   return jsonify({'mensagem': 'Patrimônio excluído com sucesso.'})
 
 
-# ==========================================
-# ROTAS - BENS DE CONSUMO (PROFESSORES / TERCEIRIZADOS)
-# ==========================================
-
-
 @app.route('/api/materiais', methods=['GET'])
 def listar_materiais():
   categoria = request.args.get('categoria', '').strip()
@@ -202,12 +183,6 @@ def cadastrar_material():
   db.session.add(novo)
   db.session.commit()
   return jsonify(novo.to_dict()), 201
-
-
-# ==========================================
-# INICIALIZAÇÃO DO BANCO E DADOS DE TESTE
-# ==========================================
-
 
 def popular_dados_iniciais():
   if Patrimonio.query.count() == 0:
@@ -272,7 +247,6 @@ def popular_dados_iniciais():
     db.session.add_all(exemplos_materiais)
 
   db.session.commit()
-
 
 if __name__ == '__main__':
   with app.app_context():
