@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -39,7 +39,7 @@ export class App implements OnInit, OnDestroy {
   cameraAtiva = false;
   private html5QrCode: Html5Qrcode | null = null;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.carregarPatrimonios();
@@ -75,7 +75,10 @@ export class App implements OnInit, OnDestroy {
       : `${this.apiUrl}/patrimonios`;
 
     this.http.get<any[]>(url).subscribe({
-      next: (dados) => this.patrimonios = dados,
+      next: (dados) => {
+        this.patrimonios = dados;
+        this.cdr.detectChanges();
+      },
       error: () => alert('Erro ao conectar com o servidor Flask. Verifique se o python app.py está rodando!')
     });
   }
@@ -159,6 +162,7 @@ export class App implements OnInit, OnDestroy {
       } catch (err) {
         this.cameraAtiva = false;
         this.erroQr = 'Não foi possível acessar a câmera. Verifique a permissão no navegador ou digite o código manualmente.';
+        this.cdr.detectChanges();
       }
     }, 100);
   }
@@ -183,9 +187,11 @@ export class App implements OnInit, OnDestroy {
     this.http.get(`${this.apiUrl}/patrimonios/codigo/${encodeURIComponent(codigo)}`).subscribe({
       next: (dados) => {
         this.patrimonioEscaneado = dados;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.erroQr = `Nenhum patrimônio encontrado com o código "${codigo}".`;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -200,6 +206,7 @@ export class App implements OnInit, OnDestroy {
       next: (atualizado) => {
         this.patrimonioEscaneado = atualizado;
         this.carregarPatrimonios();
+        this.cdr.detectChanges();
         alert('Conferência registrada com sucesso!');
       }
     });
@@ -215,7 +222,10 @@ export class App implements OnInit, OnDestroy {
     if (this.termoBuscaMaterial) url += `busca=${encodeURIComponent(this.termoBuscaMaterial)}`;
 
     this.http.get<any[]>(url).subscribe({
-      next: (dados) => this.materiais = dados
+      next: (dados) => {
+        this.materiais = dados;
+        this.cdr.detectChanges();
+      }
     });
   }
 }
